@@ -1,0 +1,228 @@
+openapi: 3.0.3
+info:
+  title: Payment Blocking API
+  description: API для управления блокировками клиентов и различения типов блокировок.
+  version: "1.0.0"
+servers:
+  - url: http://127.0.0.1:5000
+    description: Локальный сервер разработки
+
+paths:
+  /:
+    get:
+      summary: Главная страница
+      description: Возвращает приветственное сообщение с описанием доступных эндпоинтов.
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: "Welcome to the Payment Blocking API! Available endpoints: /block, /unblock, /status"
+
+  /block:
+    post:
+      summary: Блокировка клиента
+      description: Позволяет заблокировать платежи для конкретного клиента.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client_id:
+                  type: string
+                  description: Уникальный идентификатор клиента.
+                  example: "12345"
+                block_type:
+                  type: string
+                  description: Тип блокировки (fraud, incorrect_details, regular).
+                  example: "fraud"
+      responses:
+        "200":
+          description: Клиент успешно заблокирован
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Client blocked successfully"
+        "400":
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Missing required fields: client_id or block_type"
+        "500":
+          description: Ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Database error message"
+
+  /unblock:
+    post:
+      summary: Разблокировка клиента
+      description: Позволяет разблокировать платежи для конкретного клиента.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client_id:
+                  type: string
+                  description: Уникальный идентификатор клиента.
+                  example: "12345"
+      responses:
+        "200":
+          description: Клиент успешно разблокирован
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Client unblocked successfully"
+        "400":
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "client_id is required"
+        "404":
+          description: Клиент не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Client with ID 12345 does not exist"
+        "500":
+          description: Ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Database error message"
+                    
+  /status/{client_id}:
+    get:
+      summary: Проверка статуса клиента
+      description: Возвращает информацию о том, заблокирован ли клиент и тип блокировки.
+      parameters:
+        - name: client_id
+          in: path
+          required: true
+          description: Уникальный идентификатор клиента.
+          schema:
+            type: string
+            example: "12345"
+      responses:
+        "200":
+          description: Статус клиента
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client_id:
+                    type: string
+                    example: "12345"
+                  is_blocked:
+                    type: boolean
+                    example: true
+                  block_type:
+                    type: string
+                    nullable: true
+                    example: "fraud"
+        "404":
+          description: Клиент не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Client not found"
+        "500":
+          description: Ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Database error message"
+
+  /block-types/{client_id}:
+    get:
+      summary: Получение типа блокировки клиента
+      description: Позволяет получить информацию о типе блокировки клиента, если она существует.
+      parameters:
+        - name: client_id
+          in: path
+          required: true
+          description: Уникальный идентификатор клиента.
+          schema:
+            type: string
+            example: "22334"
+      responses:
+        "200":
+          description: Тип блокировки клиента
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client_id:
+                    type: string
+                    example: "22334"
+                  block_type:
+                    type: string
+                    example: "fraud"
+        "404":
+          description: Клиент не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Client not found"
+        "500":
+          description: Ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Database error message"
